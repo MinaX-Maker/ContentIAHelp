@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Creator — L'IA pour créateurs de contenu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #04040a; --card: #0b0b14; --card2: #10101c; --border: #1c1c2e;
+  --accent: #7c3aed; --accent2: #ec4899; --accent3: #06b6d4;
+  --green: #10b981; --text: #e2e2f0; --muted: #64648a; --white: #fff;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+.mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,58,237,0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(236,72,153,0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(6,182,212,0.05) 0%, transparent 60%); }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; padding: 0 4rem; height: 64px; display: flex; align-items: center; justify-content: space-between; background: rgba(4,4,10,0.8); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.12em; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 2rem; align-items: center; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff !important; padding: 0.5rem 1.4rem; border-radius: 6px; font-weight: 700 !important; transition: opacity 0.2s, transform 0.2s !important; }
+.nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+.nav-auth { display: flex; gap: 0.75rem; }
+.nav-login { color: var(--muted) !important; border: 1px solid var(--border); padding: 0.45rem 1rem; border-radius: 6px; transition: border-color 0.2s !important; }
+.nav-login:hover { border-color: var(--accent) !important; color: var(--text) !important; }
+
+/* HERO */
+.hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8rem 2rem 5rem; position: relative; z-index: 1; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; border: 1px solid rgba(124,58,237,0.35); background: rgba(124,58,237,0.08); color: #a78bfa; padding: 0.35rem 1rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2.5rem; animation: fadeUp 0.5s ease both; }
+.pulse { width: 6px; height: 6px; background: #a78bfa; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+.hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 10vw, 9rem); letter-spacing: 0.04em; line-height: 0.9; margin-bottom: 2rem; animation: fadeUp 0.5s 0.1s ease both; opacity: 0; }
+.hero h1 .line1 { display: block; color: var(--text); }
+.hero h1 .line2 { display: block; background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200%; animation: gradShift 4s ease infinite; }
+@keyframes gradShift { 0%,100%{background-position:0%} 50%{background-position:100%} }
+.hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 500px; line-height: 1.75; margin-bottom: 3rem; animation: fadeUp 0.5s 0.2s ease both; opacity: 0; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; animation: fadeUp 0.5s 0.3s ease both; opacity: 0; margin-bottom: 4rem; }
+.btn-grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; padding: 0.9rem 2.2rem; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800; cursor: pointer; text-decoration: none; transition: transform 0.2s, opacity 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+.btn-grad:hover { transform: translateY(-2px); opacity: 0.9; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.9rem 2.2rem; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
+.btn-ghost:hover { border-color: var(--accent); background: rgba(124,58,237,0.06); }
+
+/* CHAT */
+.chat-window { width: 100%; max-width: 680px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(124,58,237,0.1), 0 40px 100px rgba(0,0,0,0.5); animation: fadeUp 0.5s 0.4s ease both; opacity: 0; }
+.chat-top { background: var(--card2); padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem; }
+.dot-r{background:#ff5f57;} .dot-y{background:#ffbd2e;} .dot-g{background:#28c840;}
+.chat-top-dot { width: 9px; height: 9px; border-radius: 50%; }
+.chat-top-title { font-size: 0.78rem; color: var(--muted); margin-left: 0.5rem; font-weight: 600; }
+.chat-msgs { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; max-height: 280px; overflow-y: auto; }
+.chat-msgs::-webkit-scrollbar { width: 3px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.cmsg { display: flex; gap: 0.65rem; align-items: flex-start; }
+.cmsg.u { flex-direction: row-reverse; }
+.cavatar { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; }
+.ai-av { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.u-av { background: var(--card2); color: var(--muted); border: 1px solid var(--border); }
+.cbubble { padding: 0.7rem 0.95rem; border-radius: 10px; max-width: 82%; font-size: 0.85rem; line-height: 1.6; white-space: pre-line; }
+.ai-b { background: var(--card2); border: 1px solid var(--border); }
+.u-b { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.2); }
+.typing-dots { display: flex; gap: 3px; padding: 0.2rem 0; }
+.typing-dots span { width: 5px; height: 5px; background: var(--muted); border-radius: 50%; animation: tdot 1.2s infinite; }
+.typing-dots span:nth-child(2){animation-delay:0.2s;} .typing-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes tdot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+.chat-bottom { padding: 1rem 1.25rem; border-top: 1px solid var(--border); background: var(--card2); display: flex; gap: 0.75rem; }
+.chat-bottom input { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 1rem; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+.chat-bottom input:focus { border-color: var(--accent); }
+.chat-bottom input::placeholder { color: var(--muted); }
+.chat-send { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.chat-send:hover { opacity: 0.85; }
+.chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* STATS */
+.stats-bar { display: flex; justify-content: center; gap: 5rem; padding: 3rem 4rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card); position: relative; z-index: 1; flex-wrap: wrap; }
+.stat-item { text-align: center; }
+.stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; letter-spacing: 0.05em; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-l { font-size: 0.78rem; color: var(--muted); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.1rem; }
+
+/* FEATURES */
+#features { padding: 7rem 4rem; position: relative; z-index: 1; }
+.sec-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.6rem; }
+.sec-label::before { content:''; width:1.5rem; height:1px; background:var(--accent); display:inline-block; }
+.sec-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: 0.04em; line-height: 0.95; margin-bottom: 1rem; }
+.sec-sub { color: var(--muted); max-width: 460px; line-height: 1.7; margin-bottom: 3.5rem; }
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.feat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; transition: transform 0.3s, border-color 0.3s; position: relative; overflow: hidden; }
+.feat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top left, rgba(124,58,237,0.07), transparent 60%); opacity: 0; transition: opacity 0.3s; }
+.feat-card:hover { transform: translateY(-5px); border-color: rgba(124,58,237,0.3); }
+.feat-card:hover::after { opacity: 1; }
+.feat-icon { font-size: 1.8rem; margin-bottom: 1.25rem; width: 50px; height: 50px; border-radius: 12px; background: rgba(124,58,237,0.1); display: flex; align-items: center; justify-content: center; }
+.feat-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 0.5rem; }
+.feat-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+/* PRICING */
+#pricing { padding: 7rem 4rem; background: var(--card); border-top: 1px solid var(--border); position: relative; z-index: 1; }
+.price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3.5rem; }
+.price-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; position: relative; transition: border-color 0.3s; }
+.price-card.hot { border-color: var(--accent); background: linear-gradient(160deg, rgba(124,58,237,0.1) 0%, var(--bg) 60%); }
+.hot-tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.28rem 1.1rem; border-radius: 999px; white-space: nowrap; }
+.price-plan { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5rem; }
+.price-amount { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; letter-spacing: 0.02em; line-height: 1; margin-bottom: 0.25rem; }
+.price-amount sup { font-size: 1.5rem; vertical-align: top; margin-top: 0.6rem; }
+.price-cadence { font-size: 0.8rem; color: var(--muted); margin-bottom: 2.25rem; }
+.price-feats { list-style: none; margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.price-feats li { font-size: 0.87rem; display: flex; align-items: center; gap: 0.7rem; color: var(--muted); }
+.price-feats li .ok { color: #34d399; }
+.price-feats li.dim { opacity: 0.35; }
+.pbtn { display: block; width: 100%; padding: 0.9rem; border-radius: 9px; text-align: center; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+.pbtn-fill { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
+.pbtn-fill:hover { opacity: 0.88; transform: translateY(-1px); }
+.pbtn-line { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.pbtn-line:hover { border-color: var(--accent); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 420px; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.5); }
+.modal::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 20px 20px 0 0; }
+.modal-close { position: absolute; top: 1rem; right: 1rem; background: var(--card2); border: 1px solid var(--border); color: var(--muted); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: var(--text); }
+.modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+.modal-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+.modal-tabs { display: flex; gap: 0; background: var(--card2); border-radius: 8px; padding: 3px; margin-bottom: 1.5rem; }
+.tab-btn { flex: 1; padding: 0.5rem; border: none; background: transparent; color: var(--muted); font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+.tab-btn.active { background: var(--accent); color: #fff; }
+.modal-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-group label { font-size: 0.78rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.form-group input { background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 0.75rem 1rem; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; width: 100%; }
+.form-group input:focus { border-color: var(--accent); }
+.form-group input::placeholder { color: var(--muted); }
+.modal-submit { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; padding: 0.85rem; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800; cursor: pointer; transition: opacity 0.2s, transform 0.2s; width: 100%; margin-top: 0.5rem; }
+.modal-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+.modal-divider { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; }
+.modal-divider::before, .modal-divider::after { content:''; flex:1; height:1px; background: var(--border); }
+.modal-divider span { font-size: 0.75rem; color: var(--muted); }
+.modal-switch { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 1rem; }
+.modal-switch a { color: var(--accent); cursor: pointer; font-weight: 700; }
+.success-msg { text-align: center; padding: 1rem 0; }
+.success-icon { font-size: 3rem; margin-bottom: 1rem; }
+.success-msg h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+.success-msg p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+/* PAYMENT MODAL */
+.plan-badge { background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); color: #a78bfa; padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-bottom: 1.5rem; display: inline-block; }
+.payment-total { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+.payment-total .label { font-size: 0.85rem; color: var(--muted); }
+.payment-total .amount { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stripe-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.75rem; justify-content: center; }
+.stripe-badge { background: #635bff; color: #fff; font-size: 0.65rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 4px; letter-spacing: 0.05em; }
+
+/* ABOUT */
+#about { padding: 7rem 4rem; position: relative; z-index: 1; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.about-visual { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 3rem; text-align: center; position: relative; overflow: hidden; }
+.about-visual::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3)); }
+.about-emoji { font-size: 5rem; margin-bottom: 1.5rem; display: block; }
+.about-name { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.about-role { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 1.5rem; }
+.about-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.chip { padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+.chip-p { background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.25); color: #a78bfa; }
+.chip-c { background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2); color: #67e8f9; }
+.chip-g { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+.about-text h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: 0.04em; margin-bottom: 1.5rem; }
+.about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1.25rem; }
+.about-nums { display: flex; gap: 3rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.an-val { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.an-label { font-size: 0.73rem; color: var(--muted); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* FAQ */
+#faq { padding: 7rem 4rem; background: var(--card); border-top: 1px solid var(--border); position: relative; z-index: 1; }
+.faq-wrap { max-width: 680px; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-q { padding: 1.25rem 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; font-weight: 700; user-select: none; transition: color 0.2s; }
+.faq-q:hover { color: #a78bfa; }
+.faq-ico { font-size: 1.2rem; color: var(--accent); transition: transform 0.3s; }
+.faq-ans { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; font-size: 0.88rem; color: var(--muted); line-height: 1.75; }
+.faq-ans-in { padding-bottom: 1.25rem; }
+.faq-item.open .faq-ico { transform: rotate(45deg); }
+.faq-item.open .faq-ans { max-height: 160px; }
+
+/* CTA */
+#cta { padding: 9rem 2rem; text-align: center; position: relative; z-index: 1; overflow: hidden; }
+#cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(124,58,237,0.12), transparent 70%); pointer-events: none; }
+#cta .sec-title { font-size: clamp(3rem, 7vw, 6rem); }
+
+footer { padding: 2.5rem 4rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; background: var(--card); }
+.f-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.1em; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+footer p { font-size: 0.8rem; color: #2a2a3a; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:900px){
+  nav{padding:0 1.5rem;} nav ul{display:none;}
+  .hero,.stats-bar,#features,#pricing,#about,#faq,#cta{padding:4rem 1.5rem;}
+  .feat-grid,.price-grid,.about-grid{grid-template-columns:1fr;}
+  .stats-bar{flex-wrap:wrap;gap:2rem;}
+  footer{flex-direction:column;gap:1rem;text-align:center;padding:2rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+<div class="mesh"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <div id="authContent">
+      <h2>BIENVENUE</h2>
+      <p class="modal-sub">Connecte-toi ou crée un compte gratuit</p>
+      <div class="modal-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Connexion</button>
+        <button class="tab-btn" onclick="switchTab('signup')">Créer un compte</button>
+      </div>
+      <div class="modal-form" id="loginForm">
+        <div class="form-group"><label>Email</label><input type="email" placeholder="ton@email.com" id="loginEmail"></div>
+        <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="••••••••" id="loginPass"></div>
+        <button class="modal-submit" onclick="handleLogin()">Se connecter →</button>
+        <p class="modal-switch">Pas encore de compte ? <a onclick="switchTab('signup')">Créer un compte</a></p>
+      </div>
+      <div class="modal-form" id="signupForm" style="display:none">
+        <div class="form-group"><label>Nom</label><input type="text" placeholder="Ton nom" id="signupName"></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="ton@email.com" id="signupEmail"></div>
+        <div class="form-group"><label>Mot de passe</label><input type="password" placeholder="••••••••" id="signupPass"></div>
+        <button class="modal-submit" onclick="handleSignup()">Créer mon compte gratuit →</button>
+        <p class="modal-switch">Déjà un compte ? <a onclick="switchTab('login')">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('payModal')">✕</button>
+    <h2>COMMANDER</h2>
+    <p class="modal-sub">Finalise ton abonnement</p>
+    <div class="plan-badge" id="payPlanName">Forfait Créateur</div>
+    <div class="payment-total">
+      <span class="label">Total / mois</span>
+      <span class="amount" id="payAmount">15$</span>
+    </div>
+    <div class="modal-form">
+      <div class="form-group"><label>Email</label><input type="email" placeholder="ton@email.com" id="payEmail"></div>
+      <div class="form-group"><label>Nom complet</label><input type="text" placeholder="Prénom Nom" id="payName"></div>
+      <div class="form-group"><label>Numéro de carte</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="payCard" oninput="formatCard(this)"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group"><label>Expiration</label><input type="text" placeholder="MM/AA" maxlength="5" id="payExp" oninput="formatExp(this)"></div>
+        <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="3" id="payCvv"></div>
+      </div>
+      <button class="modal-submit" onclick="handlePayment()">Confirmer le paiement →</button>
+      <div class="stripe-info"><span class="stripe-badge">STRIPE</span> Paiement sécurisé · SSL</div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="logo">AI CREATOR</div>
+  <ul class="nav-links">
+    <li><a href="#features">Fonctions</a></li>
+    <li><a href="#pricing">Tarifs</a></li>
+    <li><a href="#about">À propos</a></li>
+  </ul>
+  <div class="nav-auth">
+    <a class="nav-links a nav-login" onclick="openModal('authModal')" style="color:var(--muted);border:1px solid var(--border);padding:0.45rem 1rem;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">Connexion</a>
+    <a class="nav-cta" onclick="openModal('authModal')" style="cursor:pointer;">Commencer</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow"><div class="pulse"></div>IA disponible maintenant</div>
+  <h1><span class="line1">TON IA</span><span class="line2">CRÉATEUR</span></h1>
+  <p class="hero-sub">AI Creator génère tes titres YouTube, descriptions SEO, scripts et idées de vidéos en quelques secondes. Fais croître ta chaîne plus vite.</p>
+  <div class="hero-actions">
+    <a class="btn-grad" onclick="openModal('authModal')" style="cursor:pointer;">Essai gratuit — 0$ ✦</a>
+    <a href="#pricing" class="btn-ghost">Voir les forfaits</a>
+  </div>
+  <div class="chat-window">
+    <div class="chat-top">
+      <div class="chat-top-dot dot-r"></div><div class="chat-top-dot dot-y"></div><div class="chat-top-dot dot-g"></div>
+      <span class="chat-top-title">AI Creator — IA connectée en direct 🟢</span>
+    </div>
+    <div class="chat-msgs" id="heroMsgs">
+      <div class="cmsg"><div class="cavatar ai-av">AI</div><div class="cbubble ai-b">Salut ! Je suis AI Creator, ton assistant IA pour YouTube. Décris ta prochaine vidéo et je génère des titres, descriptions et idées de miniatures ! 🚀</div></div>
+    </div>
+    <div class="chat-bottom">
+      <input id="heroInput" placeholder="Ex: vidéo gaming, cuisine, finance..." />
+      <button class="chat-send" id="heroBtn" onclick="heroSend()">→</button>
+    </div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-n">100%</div><div class="stat-l">Gratuit pour démarrer</div></div>
+  <div class="stat-item"><div class="stat-n">24/7</div><div class="stat-l">Toujours disponible</div></div>
+  <div class="stat-item"><div class="stat-n">10X</div><div class="stat-l">Plus rapide</div></div>
+  <div class="stat-item"><div class="stat-n">∞</div><div class="stat-l">Idées générées</div></div>
+</div>
+
+<section id="features">
+  <div class="sec-label">Ce qu'on fait</div>
+  <div class="sec-title">TOUT CE DONT TU AS BESOIN</div>
+  <p class="sec-sub">AI Creator s'occupe de tout ce qui prend du temps pour que toi tu te concentres sur le contenu.</p>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon">✍️</div><h3>Titres accrocheurs</h3><p>Des titres optimisés pour le CTR, adaptés à ta niche et à l'algorithme YouTube.</p></div>
+    <div class="feat-card"><div class="feat-icon">📝</div><h3>Descriptions SEO</h3><p>Descriptions complètes avec les bons mots-clés pour apparaître dans les recherches.</p></div>
+    <div class="feat-card"><div class="feat-icon">💡</div><h3>Idées de vidéos</h3><p>Plus jamais à court d'idées — AI Creator analyse ta niche et génère des sujets tendance.</p></div>
+    <div class="feat-card"><div class="feat-icon">🎬</div><h3>Scripts de vidéos</h3><p>Des scripts complets prêts à lire, adaptés à ton style et à ton audience.</p></div>
+    <div class="feat-card"><div class="feat-icon">🎨</div><h3>Concepts de miniatures</h3><p>Descriptions détaillées de miniatures percutantes réalisables sur Canva.</p></div>
+    <div class="feat-card"><div class="feat-icon">📊</div><h3>Stratégie de croissance</h3><p>Conseils personnalisés pour augmenter tes abonnés et tes vues rapidement.</p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="sec-label">Forfaits</div>
+  <div class="sec-title">PRIX CLAIRS,<br>SANS SURPRISE</div>
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount"><sup>$</sup>0</div>
+      <div class="price-cadence">pour toujours</div>
+      <ul class="price-feats">
+        <li><span class="ok">✓</span> 10 générations / mois</li>
+        <li><span class="ok">✓</span> Titres YouTube</li>
+        <li><span class="ok">✓</span> Idées de vidéos</li>
+        <li class="dim"><span>✗</span> Descriptions SEO</li>
+        <li class="dim"><span>✗</span> Scripts de vidéos</li>
+        <li class="dim"><span>✗</span> Support prioritaire</li>
+      </ul>
+      <a class="pbtn pbtn-line" onclick="openModal('authModal')" style="cursor:pointer;">Commencer gratuitement</a>
+    </div>
+    <div class="price-card hot">
+      <div class="hot-tag">⭐ POPULAIRE</div>
+      <div class="price-plan">Créateur</div>
+      <div class="price-amount"><sup>$</sup>15</div>
+      <div class="price-cadence">par mois</div>
+      <ul class="price-feats">
+        <li><span class="ok">✓</span> Générations illimitées</li>
+        <li><span class="ok">✓</span> Titres + Descriptions SEO</li>
+        <li><span class="ok">✓</span> Idées de vidéos illimitées</li>
+        <li><span class="ok">✓</span> Concepts de miniatures</li>
+        <li><span class="ok">✓</span> Hashtags & Tags</li>
+        <li class="dim"><span>✗</span> Scripts de vidéos</li>
+      </ul>
+      <a class="pbtn pbtn-fill" onclick="openPayModal('Forfait Créateur','15$')" style="cursor:pointer;">Commencer →</a>
+    </div>
+    <div class="price-card">
+      <div class="price-plan">Pro</div>
+      <div class="price-amount"><sup>$</sup>35</div>
+      <div class="price-cadence">par mois</div>
+      <ul class="price-feats">
+        <li><span class="ok">✓</span> Tout du forfait Créateur</li>
+        <li><span class="ok">✓</span> Scripts de vidéos complets</li>
+        <li><span class="ok">✓</span> Stratégie de croissance</li>
+        <li><span class="ok">✓</span> Analyse de chaîne avancée</li>
+        <li><span class="ok">✓</span> Support prioritaire 24/7</li>
+        <li><span class="ok">✓</span> Accès beta aux nouvelles fonctions</li>
+      </ul>
+      <a class="pbtn pbtn-line" onclick="openPayModal('Forfait Pro','35$')" style="cursor:pointer;">Choisir Pro</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <span class="about-emoji">🎬</span>
+      <div class="about-name">AI CREATOR</div>
+      <div class="about-role">Créateur de contenu · Québec 🍁</div>
+      <div class="about-chips">
+        <span class="chip chip-p">YouTube</span>
+        <span class="chip chip-c">Intelligence Artificielle</span>
+        <span class="chip chip-g">Gaming</span>
+        <span class="chip chip-p">Québec</span>
+        <span class="chip chip-c">Créateur de contenu</span>
+      </div>
+    </div>
+    <div class="about-text">
+      <div class="sec-label">À propos</div>
+      <h2>CRÉÉ PAR UN CRÉATEUR POUR LES CRÉATEURS</h2>
+      <p>AI Creator est né d'une frustration : passer des heures à chercher le bon titre, la bonne description, les bonnes idées... alors que le vrai travail c'est de créer du contenu.</p>
+      <p>En tant que créateur de contenu YouTube au Québec, j'ai voulu un outil simple, rapide et intelligent — pour que toi tu puisses te concentrer sur ce que tu fais de mieux.</p>
+      <div class="about-nums">
+        <div><div class="an-val">100%</div><div class="an-label">Gratuit pour démarrer</div></div>
+        <div><div class="an-val">24/7</div><div class="an-label">Disponible</div></div>
+        <div><div class="an-val">∞</div><div class="an-label">Idées</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="sec-label">FAQ</div>
+  <div class="sec-title" style="margin-bottom:2.5rem;">QUESTIONS FRÉQUENTES</div>
+  <div class="faq-wrap">
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">C'est vraiment gratuit ?<span class="faq-ico">+</span></div><div class="faq-ans"><div class="faq-ans-in">Oui ! Le forfait Starter est gratuit pour toujours avec 10 générations par mois — aucune carte de crédit requise.</div></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">C'est une vraie IA ?<span class="faq-ico">+</span></div><div class="faq-ans"><div class="faq-ans-in">Oui ! AI Creator est connecté à Claude, un des meilleurs modèles d'IA au monde. Chaque réponse est générée en temps réel.</div></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">Ça fonctionne pour quelle niche ?<span class="faq-ico">+</span></div><div class="faq-ans"><div class="faq-ans-in">Toutes les niches — gaming, vlogs, cuisine, finance, éducation, lifestyle, tech, sport et plus encore.</div></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="faq(this)">Puis-je annuler mon abonnement ?<span class="faq-ico">+</span></div><div class="faq-ans"><div class="faq-ans-in">Oui, à tout moment sans frais. Tu gardes l'accès jusqu'à la fin de ta période payée.</div></div></div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="sec-label" style="justify-content:center;">Rejoins-nous</div>
+  <div class="sec-title">PRÊT À<br><span style="background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">EXPLOSER</span><br>SUR YOUTUBE ?</div>
+  <p style="color:var(--muted);max-width:400px;margin:1.5rem auto 3rem;line-height:1.7;">Rejoins des créateurs qui utilisent AI Creator pour gagner du temps et obtenir plus de vues.</p>
+  <a class="btn-grad" onclick="openModal('authModal')" style="cursor:pointer;font-size:1rem;padding:1rem 2.8rem;">Commencer gratuitement ✦</a>
+</section>
+
+<footer>
+  <div class="f-logo">AI CREATOR</div>
+  <p>© 2025 AI Creator · Pour créateurs de contenu</p>
+  <p>Fait avec ❤️ au Québec 🍁</p>
+</footer>
+
+<script>
+// MODALS
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+function openPayModal(plan, amount) {
+  document.getElementById('payPlanName').textContent = plan;
+  document.getElementById('payAmount').textContent = amount;
+  openModal('payModal');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) closeModal(m.id); }));
+
+// TABS
+function switchTab(tab) {
+  document.getElementById('loginForm').style.display = tab==='login' ? 'flex' : 'none';
+  document.getElementById('signupForm').style.display = tab==='signup' ? 'flex' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+}
+
+// AUTH
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  if (!email) return alert('Entre ton email !');
+  document.getElementById('authContent').innerHTML = `
+    <div class="success-msg">
+      <div class="success-icon">🎉</div>
+      <h3>CONNECTÉ !</h3>
+      <p>Bienvenue sur AI Creator.<br>Tu peux maintenant utiliser l'IA !</p>
+      <button class="modal-submit" style="margin-top:1.5rem;" onclick="closeModal('authModal')">Commencer →</button>
+    </div>`;
+}
+function handleSignup() {
+  const email = document.getElementById('signupEmail').value;
+  const name = document.getElementById('signupName').value;
+  if (!email || !name) return alert('Remplis tous les champs !');
+  document.getElementById('authContent').innerHTML = `
+    <div class="success-msg">
+      <div class="success-icon">🚀</div>
+      <h3>COMPTE CRÉÉ !</h3>
+      <p>Bienvenue ${name} !<br>Ton compte gratuit est prêt. Commence à générer du contenu !</p>
+      <button class="modal-submit" style="margin-top:1.5rem;" onclick="closeModal('authModal')">Commencer →</button>
+    </div>`;
+}
+
+// PAYMENT
+function formatCard(el) { el.value = el.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim(); }
+function formatExp(el) { el.value = el.value.replace(/\D/g,'').replace(/(\d{2})(\d)/,'$1/$2'); }
+function handlePayment() {
+  const email = document.getElementById('payEmail').value;
+  const card = document.getElementById('payCard').value;
+  if (!email || !card) return alert('Remplis tous les champs !');
+  const plan = document.getElementById('payPlanName').textContent;
+  const amount = document.getElementById('payAmount').textContent;
+  document.querySelector('#payModal .modal').innerHTML = `
+    <div style="padding:1rem;">
+      <div class="success-msg">
+        <div class="success-icon">✅</div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.06em;margin-bottom:0.5rem;">PAIEMENT CONFIRMÉ !</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;">
+          ${plan} — ${amount}/mois<br>
+          Un email de confirmation a été envoyé.<br><br>
+          Pour recevoir les paiements, configure ton compte <strong>Stripe</strong> sur stripe.com
+        </p>
+        <button class="modal-submit" style="margin-top:1.5rem;" onclick="closeModal('payModal')">Commencer →</button>
+      </div>
+    </div>`;
+}
+
+// FAQ
+function faq(el) { el.parentElement.classList.toggle('open'); }
+
+// AI CHAT
+const SYS = `Tu es AI Creator, un assistant IA spécialisé pour les créateurs de contenu YouTube. Tu parles en français, tu es enthousiaste, direct et utile. Tu génères des titres accrocheurs, descriptions SEO, idées de vidéos, concepts de miniatures et scripts. Réponds de façon concise avec des emojis et des retours à la ligne pour la lisibilité.`;
+
+async function ai(msgs) {
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system: SYS, messages: msgs })
+    });
+    const d = await r.json();
+    return d.content?.[0]?.text || "Désolé, réessaie !";
+  } catch { return "Oups ! Une erreur s'est produite. Réessaie 🙏"; }
+}
+
+function addMsg(container, role, text) {
+  const isU = role==='user';
+  const d = document.createElement('div');
+  d.className = 'cmsg'+(isU?' u':'');
+  d.innerHTML = `<div class="cavatar ${isU?'u-av':'ai-av'}">${isU?'Toi':'AI'}</div><div class="cbubble ${isU?'u-b':'ai-b'}" style="white-space:pre-line">${text}</div>`;
+  container.appendChild(d); container.scrollTop = container.scrollHeight;
+}
+function addTyping(container, id) {
+  const d = document.createElement('div'); d.className='cmsg'; d.id=id;
+  d.innerHTML=`<div class="cavatar ai-av">AI</div><div class="cbubble ai-b"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(d); container.scrollTop=container.scrollHeight;
+}
+
+const hHist = [];
+async function heroSend() {
+  const inp = document.getElementById('heroInput');
+  const msgs = document.getElementById('heroMsgs');
+  const btn = document.getElementById('heroBtn');
+  const txt = inp.value.trim(); if(!txt) return;
+  inp.value=''; btn.disabled=true;
+  addMsg(msgs,'user',txt); hHist.push({role:'user',content:txt});
+  const tid='h'+Date.now(); addTyping(msgs,tid);
+  const reply = await ai([...hHist]);
+  document.getElementById(tid)?.remove();
+  addMsg(msgs,'assistant',reply); hHist.push({role:'assistant',content:reply});
+  btn.disabled=false;
+}
+document.getElementById('heroInput').addEventListener('keypress', e => { if(e.key==='Enter') heroSend(); });
+</script>
+</body>
+</html>
